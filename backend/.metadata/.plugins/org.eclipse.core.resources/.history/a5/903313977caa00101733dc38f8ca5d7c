@@ -1,0 +1,18 @@
+package es.seresco.curvit.dto.formacion;
+
+import java.util.Date;
+
+import es.seresco.curvit.dto.documento.AdjuntoDto;
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
+public class AcademicoAdjuntoDto extends AdjuntoDto{
+		
+	private Long id;
+	private String nombre;
+	private Long tamanio;
+	private Date fechaCreacion;
+	
+}

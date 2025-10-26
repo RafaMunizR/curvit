@@ -1,0 +1,80 @@
+package es.seresco.curvit.service.impl;
+
+import java.util.Date;
+import java.util.List;
+import java.util.Optional;
+
+import javax.transaction.Transactional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+import es.seresco.curvit.model.AcademicoAdjunto;
+import es.seresco.curvit.model.Formacion;
+import es.seresco.curvit.model.FormacionAdjunto;
+import es.seresco.curvit.repository.FormacionAdjuntoRepository;
+import es.seresco.curvit.service.FormacionAdjuntoService;
+import es.seresco.curvit.service.comun.AbstractAdjuntoService;
+
+@Service
+@Transactional
+public class FormacionAdjuntoServiceImpl extends AbstractAdjuntoService implements FormacionAdjuntoService {
+
+	public static final String CARPETA_BASE = "C:/Users/buhos/Documents/files/";
+
+	@Autowired
+	private FormacionAdjuntoRepository formacionAdjuntoRepository;
+
+	@Override
+	public void createFormacionAdjunto(Formacion formacion, MultipartFile file) {
+		try {
+			// Primero creamos el adjunto
+			FormacionAdjunto adjunto = this.createAdjunto(formacion, file);
+			// Creamos la direccion y el fichero
+			String pathbase = this.calcularPathBase(formacion.getUsuario(), formacion.getId(), "formacion");
+			String pathFinal = saveFichero(pathbase, formacion.getUsuario(), file);
+			adjunto.setPath(pathFinal);
+
+			this.formacionAdjuntoRepository.save(adjunto);
+		} catch (Exception e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+
+	}
+
+	@Override
+	public FormacionAdjunto findById(Long idAdjunto) {
+
+		Optional<AcademicoAdjunto> adjunto = this.repository.findById(idAdjunto);
+		return adjunto.isPresent() ? adjunto.get() : null;
+
+	}
+
+	private FormacionAdjunto createAdjunto(Formacion formacion, MultipartFile file) {
+		FormacionAdjunto adjunto = this.createAdjunto(file);
+		adjunto.setFormacion(formacion);
+
+		return adjunto;
+	}
+
+	public List<FormacionAdjunto> getAdjuntosByFormacion(Long idFormacion) {
+		return this.formacionAdjuntoRepository.findByFormacionId(idFormacion);
+	}
+
+	protected FormacionAdjunto createAdjunto(MultipartFile file) {
+		FormacionAdjunto adjunto = new FormacionAdjunto();
+		adjunto.setNombre(file.getOriginalFilename());
+		adjunto.setFecha(new Date());
+
+		return adjunto;
+	}
+
+	@Override
+	public void deleteAdjuntos(Long idFormacion) {
+		this.formacionAdjuntoRepository.deleteAdjuntos(idFormacion);
+
+	}
+
+}

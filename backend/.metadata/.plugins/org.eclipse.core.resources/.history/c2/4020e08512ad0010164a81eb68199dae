@@ -1,0 +1,25 @@
+package es.seresco.curvit.repository;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.stereotype.Repository;
+
+import es.seresco.curvit.model.Academico;
+import es.seresco.curvit.model.Formacion;
+
+@Repository
+public interface FormacionRepository extends JpaRepository<Formacion,Long>{
+	
+	@Query("SELECT df FROM Formacion df where df.usuario.id = ?1")
+	Page<Formacion> findByPerfil(Long id,Pageable pageable);
+	
+	@Query("SELECT f FROM Formacion f  where f.nombre = ?1 and f.entidad = ?2 and f.usuario.id = ?3")
+	Formacion checkExiste(String nombre,String entidad,Long idPerfil);
+	
+	@Query("SELECT f FROM Formacion f where f.id != ?1 and f.nombre = ?2 and f.entidad = ?3 and f.usuario.id = ?5")
+	Formacion checkExisteEditando(Long id,String nombre,String entidad,Long idPerfil);
+	
+	
+}

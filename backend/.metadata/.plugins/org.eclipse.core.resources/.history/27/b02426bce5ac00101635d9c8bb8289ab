@@ -1,0 +1,162 @@
+package es.seresco.curvit.controller;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.InputStreamResource;
+import org.springframework.core.io.Resource;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import es.seresco.curvit.dto.academico.AcademicoDto;
+import es.seresco.curvit.dto.academico.DatoAcademicoDtoConverter;
+import es.seresco.curvit.dto.conocimiento.ConocimientoListaDto;
+import es.seresco.curvit.dto.conocimiento.ConocimientoListaDtoConverter;
+import es.seresco.curvit.excepciones.RecursoNoEncontradoException;
+import es.seresco.curvit.model.Academico;
+import es.seresco.curvit.model.AcademicoAdjunto;
+import es.seresco.curvit.service.AcademicoConocimientoService;
+import es.seresco.curvit.service.AcademicoService;
+import es.seresco.curvit.service.EducacionAdjuntoService;
+import io.swagger.v3.oas.annotations.Operation;
+
+
+@RestController
+@RequestMapping(value = "/api/datoAcademico")
+public class AcademicoController {
+	
+	@Autowired
+	private AcademicoService academicoService;
+	
+	@Autowired
+	private AcademicoConocimientoService academicoConocimientoService;
+	
+	@Autowired
+	private EducacionAdjuntoService adjuntoService;
+	
+	@Autowired
+	private DatoAcademicoDtoConverter converter;
+	
+	@Autowired
+	private ConocimientoListaDtoConverter conocimientoConverter;
+
+	private Logger log = LoggerFactory.getLogger(AcademicoController.class);
+	
+	
+	@Operation(summary= "Devuelve todos los academicos de un perfil especifico")
+	@GetMapping("/perfil")
+	public ResponseEntity<Page<AcademicoDto>> findByPerfil(Pageable pageable) {
+		log.debug("Se realiza la busqueda de datos academicos ");
+		Page<AcademicoDto> datosEncontrados = this.academicoService.findByUsuario(pageable).
+				map(converter::convert);
+		return ResponseEntity.ok(datosEncontrados);
+	}
+	
+	@GetMapping(value = "/fichero/{id}", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
+	public ResponseEntity<Resource> findFileById(@PathVariable Long id) throws IOException{
+		AcademicoAdjunto adjunto = this.adjuntoService.findById(id);
+		Path path = Path.of(adjunto.getPath());
+		InputStreamResource resource = new InputStreamResource(Files.newInputStream(path));
+		return ResponseEntity.ok(resource);
+		
+	}
+	
+	@Operation(summary = "Operacion para obtener un academico a traves del id.")
+	@PreAuthorize("@academicoService.isPropietario(#id)")
+	@GetMapping("{id}")
+	public ResponseEntity<AcademicoDto> findById(@PathVariable Long id){
+		try {
+			return ResponseEntity.ok(this.converter.convert(this.academicoService.findById(id)));			
+		} catch (RecursoNoEncontradoException e) {
+			return ResponseEntity.status(501).body(null)
+		}
+	}
+	
+	@Operation(summary="Operacion para la creacion de un dato sobre la educacion de un perfil.")
+	@PostMapping(value = "/academico", consumes = {MediaType.MULTIPART_FORM_DATA_VALUE})
+	public ResponseEntity<AcademicoDto> addDatoAcademico(
+			@RequestPart("file") MultipartFile file,
+			@RequestPart("dato") String json){
+		try {
+	        ObjectMapper objectMapper = new ObjectMapper();
+	        AcademicoDto dato = objectMapper.readValue(json, AcademicoDto.class);
+			Academico datoAdd = this.academicoService.addDatoAcademico(dato,file);
+			return ResponseEntity.ok(this.converter.convert(datoAdd));
+		} catch (Exception e) {
+			e.printStackTrace();
+            return ResponseEntity.status(400).body(null);
+
+		}
+	}
+	
+	@Operation(summary="Operacion para la creacion de un dato sobre la educacion de un perfil.")
+	@PutMapping()
+	public ResponseEntity<AcademicoDto> updateDatoAcademico(
+			@RequestBody AcademicoDto dato){
+		try {
+	        
+			Academico datoAdd = this.academicoService.updateDatoAcademico(dato);
+			return ResponseEntity.ok(this.converter.convert(datoAdd));
+		} catch (Exception e) {
+			e.printStackTrace();
+            return ResponseEntity.status(400).body(null);
+
+		}
+	}
+	
+	@Operation(summary="Elimina el academico cuyo id se pasa por url.")
+	@DeleteMapping("/{idDato}")
+	public ResponseEntity<List<AcademicoDto>> deleteDatoAcademico(@PathVariable Long idDato,Pageable pageable){
+		this.academicoService.delete(idDato);
+		return ResponseEntity.ok().build();	
+	}
+	
+	@Operation(summary="Obtiene todos los conocimientos asociados al academico pasado por url.")
+	@GetMapping("/{idDato}/conocimientos")
+	public ResponseEntity<Page<ConocimientoListaDto>> getConocimientos(@PathVariable Long idDato,Pageable pageable){
+		return ResponseEntity.ok(this.academicoConocimientoService.
+				findConocimientosByAcademico(idDato,pageable).map(conocimientoConverter::convert));
+	}
+	
+	@Operation(summary="Comprueba si existe un academico creado por el usuario con los mismos datos.")
+	@GetMapping("/check")
+	public ResponseEntity<Boolean> checkExiste(
+			@RequestParam String nombre, 
+			@RequestParam String centro, 
+			@RequestParam Long nivel){
+		return ResponseEntity.ok(this.academicoService.checkExiste(nombre,centro,nivel));
+	}
+	
+	@Operation(summary="Comprueba si existe otro academico creado por el usuario con los mismos datos.")
+	@GetMapping("/checkEdicion")
+	public ResponseEntity<Boolean> checkExisteEditando(
+			@RequestParam Long id,
+			@RequestParam String nombre, 
+			@RequestParam String centro, 
+			@RequestParam Long nivel){
+		return ResponseEntity.ok(this.academicoService.checkExisteEditando(id,nombre,centro,nivel));
+	}
+	
+	
+}

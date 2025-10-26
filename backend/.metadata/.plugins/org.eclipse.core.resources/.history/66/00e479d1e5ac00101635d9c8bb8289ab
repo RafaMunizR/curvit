@@ -1,0 +1,42 @@
+package es.seresco.curvit.dto.proyecto;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.convert.converter.Converter;
+import org.springframework.stereotype.Component;
+
+import es.seresco.curvit.dto.profesional.ProfesionalDtoConverter;
+import es.seresco.curvit.dto.puesto.PuestoDtoConverter;
+import es.seresco.curvit.model.Proyecto;
+import es.seresco.curvit.service.AcademicoConocimientoService;
+import es.seresco.curvit.service.ProyectoConocimientoService;
+
+@Component
+public class ProyectoDtoConverter implements Converter<Proyecto, ProyectoDto>{
+	
+	@Autowired
+	private PuestoDtoConverter puestoConverter;
+	
+	@Autowired
+	private ProfesionalDtoConverter profesionalConverter;
+	
+	@Autowired
+	private ProyectoConocimientoService proyectoConocimientoService;
+	
+	
+	@Override
+	public ProyectoDto convert(Proyecto source) {
+		ProyectoDto dto = new ProyectoDto();
+		dto.setId(source.getId());
+		dto.setNombre(source.getProyecto());
+		dto.setFechaInicio(source.getFechaInicio());
+		dto.setFechaFin(source.getFechaFin());
+		dto.setParticipacion(source.getParticipacion());
+		dto.setPuesto(puestoConverter.convert(source.getPuesto()));
+		dto.setProfesional(profesionalConverter.convert(source.getProfesional()));
+		
+		List<ProyectoConocimiento> conocimientos = this.proyectoConocimientoService.findConocimientoByProyecto(source.getId());
+		
+		return dto;
+	}
+
+}

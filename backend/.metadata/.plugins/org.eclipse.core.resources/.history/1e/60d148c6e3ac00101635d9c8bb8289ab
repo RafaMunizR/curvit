@@ -1,0 +1,78 @@
+package es.seresco.curvit.dto.academico;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.convert.converter.Converter;
+import org.springframework.stereotype.Component;
+
+import es.seresco.curvit.model.Academico;
+import es.seresco.curvit.model.AcademicoAdjunto;
+import es.seresco.curvit.model.AcademicoConocimiento;
+import es.seresco.curvit.service.AcademicoConocimientoService;
+import es.seresco.curvit.service.EducacionAdjuntoService;
+
+@Component
+public class DatoAcademicoDtoConverter implements Converter<Academico, AcademicoDto> {
+
+	@Autowired
+	private AcademicoConocimientoService conocimientoAcademicoService;
+
+	@Autowired
+	private EducacionAdjuntoService educacionAdjuntoService;
+
+	@Autowired
+	private ConocimientoDatoDtoConverter conocimientoDatoDtoConverter;
+	
+	@Autowired
+	private AcademicoAdjuntoDtoConverter adjuntoConverter;
+
+	@Override
+	public AcademicoDto convert(Academico source) {
+		return (source != null) ? convertToDto(source) : null;
+	}
+
+	private AcademicoDto convertToDto(Academico source) {
+		AcademicoDto dto = new AcademicoDto();
+		dto.setId(source.getId());
+		dto.setNombre(source.getNombre());
+		dto.setCentro(source.getCentro());
+		dto.setNivel(source.getNivelAcademico().getId());
+		dto.setNivelNombre(source.getNivelAcademico().getNombre());
+		dto.setFechaInicio(source.getFechaInicio());
+		if (source.getFechaFin() != null) {
+			dto.setFechaFin(source.getFechaFin());
+		}
+
+		List<AcademicoConocimiento> conocimientos = this.conocimientoAcademicoService
+				.findConocimientosByAcademicoId(source.getId());
+		dto.setConocimientosDato(
+				conocimientos.stream().map(conocimientoDatoDtoConverter::convert).collect(Collectors.toList()));
+
+		List<AcademicoAdjunto> adjuntos = this.educacionAdjuntoService.getAdjuntosByEducacion(source.getId());
+		dto.setAdjuntos(adjuntos.stream().map(adjuntoConverter::convert).collect(Collectors.toList()));
+
+		return dto;
+	}
+
+	public Academico convertFromDto(AcademicoDto source) {
+		Academico dato = new Academico();
+		dato.setId(source.getId());
+		dato.setNombre(source.getNombre());
+		dato.setCentro(source.getCentro());
+		dato.setFechaInicio(source.getFechaInicio());
+		if (source.getFechaFin() != null) {
+			dato.setFechaFin(source.getFechaFin());
+		}
+
+		return dato;
+	}
+	
+	
+	
+	
+
+
+
+}

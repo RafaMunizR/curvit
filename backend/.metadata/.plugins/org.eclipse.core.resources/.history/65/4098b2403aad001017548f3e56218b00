@@ -1,0 +1,80 @@
+package es.seresco.curvit.service.impl;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+
+import es.seresco.curvit.dto.conocimiento.ConocimientoDatoDto;
+import es.seresco.curvit.dto.formacion.FormacionDto;
+import es.seresco.curvit.model.ConocimientoDato;
+import es.seresco.curvit.model.Formacion;
+import es.seresco.curvit.model.FormacionConocimiento;
+import es.seresco.curvit.repository.FormacionConocimientoRepository;
+import es.seresco.curvit.service.FormacionConocimientoService;
+import es.seresco.curvit.service.comun.AbstractDatoConocimientoService;
+
+@Service
+public class FormacionConocimientoServiceImpl extends AbstractDatoConocimientoService implements FormacionConocimientoService {
+
+	@Autowired
+	private FormacionConocimientoRepository repository;
+	
+	
+
+	@Override
+	public List<FormacionConocimiento> findByFormacion(Long idFormacion) {
+		return this.repository.findByFormacion(idFormacion);
+	}
+
+	@Override
+	public List<FormacionConocimiento> findByPerfil(Long idPerfil) {
+		return this.repository.findByPerfil(idPerfil);
+	}
+
+	@Override
+	public void addListConocimientos(List<ConocimientoDatoDto> conocimientos,Formacion formacion) {
+		//Asociamos los conocimientos a la formacion
+		List<FormacionConocimiento> entitiesToSave = new ArrayList<>();
+		for(ConocimientoDatoDto dto : conocimientos) {
+			FormacionConocimiento formacionConocimiento = crearConocimientoDato(formacion, dto);
+			entitiesToSave.add(formacionConocimiento);
+		}
+		this.repository.saveAll(entitiesToSave);
+
+	}
+
+	private FormacionConocimiento crearConocimientoDato(Formacion formacion, ConocimientoDatoDto dto) {
+		FormacionConocimiento formacionConocimiento = new FormacionConocimiento();
+		formacionConocimiento.setFormacion(formacion);
+		ConocimientoDato conocimientoDato = createDatoConocimiento(dto);
+		formacionConocimiento.setConocimientoDato(conocimientoDato);
+		return formacionConocimiento;
+	}
+
+	@Override
+	public Page<ConocimientoDato> findConocimientosByFormacion(Long idFormacion, Pageable pageable) {
+		return this.repository.findConocimientosByFormacion(idFormacion,pageable);
+	}
+
+	@Override
+	public void deleteConocimientosAsociados(Long idFormacion) {
+		this.repository.deleteConocimientosAsociados(idFormacion);
+		
+	}
+
+	@Override
+	public void actualizarByFormacion(FormacionDto dto) {
+		this.deleteConocimientosAsociados(dto.getId());
+		
+		
+	}
+	
+
+
+
+
+}

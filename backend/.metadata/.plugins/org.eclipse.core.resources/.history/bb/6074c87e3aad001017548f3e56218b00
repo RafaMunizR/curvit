@@ -1,0 +1,157 @@
+package es.seresco.curvit.service.impl;
+
+import java.io.IOException;
+import java.util.Optional;
+
+import javax.transaction.Transactional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+import es.seresco.curvit.dto.formacion.FormacionDto;
+import es.seresco.curvit.excepciones.RecursoNoEncontradoException;
+import es.seresco.curvit.model.Formacion;
+import es.seresco.curvit.model.Usuario;
+import es.seresco.curvit.repository.FormacionRepository;
+import es.seresco.curvit.service.FormacionAdjuntoService;
+import es.seresco.curvit.service.FormacionConocimientoService;
+import es.seresco.curvit.service.FormacionService;
+import es.seresco.curvit.service.UsuarioService;
+
+@Service
+@Transactional
+public class FormacionServiceImpl implements FormacionService {
+	
+	@Autowired
+	private FormacionRepository formacionRepository;
+	
+	@Autowired
+	private FormacionConocimientoService formacionConocimientoService;
+	
+	@Autowired
+	private FormacionAdjuntoService formacionAdjuntoService;
+	
+	@Autowired
+	private UsuarioService usuarioService;
+	
+
+
+	@Override
+	public Page<Formacion> findByUsuario(Pageable pageable) {
+		Usuario perfil = this.usuarioService.findUsuarioLogeado();
+		if(perfil!=null) {
+			return this.formacionRepository.findByPerfil(perfil.getId(),pageable);			
+		}
+		return Page.empty();
+	}
+
+	@Override
+	public Formacion addDatoFormacion(FormacionDto formacion,MultipartFile file) throws IOException{
+		Usuario usuario = this.usuarioService.findUsuarioLogeado();
+		
+		//Primero creamos la entidad formacion
+		Formacion formacionCreada  = this.crearFormacion(formacion,usuario);
+		
+		//Creamos los conocimientos asoc iados
+		this.formacionConocimientoService.addListConocimientos(formacion.getConocimientosDato(), formacionCreada);
+		
+		
+		//Guardamos el fichero y recuperamos el path del certificado
+		formacionCreada = this.formacionRepository.save(formacionCreada);
+
+		this.formacionAdjuntoService.createFormacionAdjunto(formacionCreada, file);
+		
+		return formacionCreada;
+	}
+	
+	
+	
+	
+	
+	private Formacion crearFormacion(FormacionDto dto,Usuario usuario) {
+		Formacion formacion = new Formacion();
+		formacion.setNombre(dto.getNombre());
+		formacion.setEntidad(dto.getEntidad());
+		formacion.setFecha(dto.getFecha());
+		formacion.setHoras(dto.getHoras());
+		formacion.setUsuario(usuario);
+		return this.formacionRepository.save(formacion);
+		
+		
+	}
+
+	@Override
+	public Formacion updateDatoFormacion(FormacionDto dto,MultipartFile file) {
+		Optional<Formacion> formacionBBDD = this.formacionRepository.findById(dto.getId());
+		if(formacionBBDD.isEmpty()) {
+			throw new RecursoNoEncontradoException();
+		}
+		
+		Formacion formacionActualizada = this.actualizarEntidadFormacion(dto);
+		
+		//Actualizamos los conocimientos
+		this.formacionConocimientoService.actualizarByFormacion(dto.getConocimientosDato(),formacionActualizada);
+		//Actualizamos los adjuntos
+		this.formacionAdjuntoService.createFormacionAdjunto(formacionActualizada,file);
+		
+		return formacionActualizada;
+	}
+	
+	/**
+	 * Metodo para actualizar la entidad en la base de datos.
+	 * @param dto
+	 * @return
+	 */
+	private Formacion actualizarEntidadFormacion(FormacionDto dto) {
+		Formacion formacion = this.findById(dto.getId());
+		formacion.setNombre(dto.getNombre());
+		formacion.setEntidad(dto.getEntidad());
+		formacion.setFecha(dto.getFecha());
+		formacion.setHoras(dto.getHoras());
+		return this.formacionRepository.save(formacion);
+	}
+
+	@Override
+	public void deleteDatoFormacion(Long id) {
+		
+		//Eliminamos los conocimientos asociados al academico
+		this.formacionConocimientoService.deleteConocimientosAsociados(id);
+		
+		//Eliminamos los adjuntos asociados al dato
+		this.formacionAdjuntoService.deleteAdjuntos(id);
+		
+		//Por ultimo se elimina el dato
+		this.formacionRepository.deleteById(id);
+		
+		
+		
+	}
+
+	@Override
+	public Formacion findById(Long id) {
+		Optional<Formacion> optional = this.formacionRepository.findById(id);
+		if(optional.isPresent()) {			
+			return optional.get();
+		}
+		else {
+			return null;
+		}
+	}
+	
+	@Override
+	public Boolean checkExiste(String nombre, String entidad) {
+		Usuario usuario = this.usuarioService.findUsuarioByUsername(SecurityContextHolder.getContext().getAuthentication().getName());
+		return this.formacionRepository.checkExiste(nombre,entidad,usuario.getId()) != null;
+	}
+	
+	@Override
+	public Boolean checkExisteEditando(Long id,String nombre, String entidad) {
+		Usuario usuario = this.usuarioService.findUsuarioByUsername(SecurityContextHolder.getContext().getAuthentication().getName());
+		return this.formacionRepository.checkExisteEditando(id,nombre,centro,idNivel,usuario.getId()) != null;
+	}
+
+}

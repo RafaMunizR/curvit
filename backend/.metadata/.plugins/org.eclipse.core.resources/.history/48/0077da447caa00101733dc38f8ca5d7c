@@ -1,0 +1,53 @@
+package es.seresco.curvit.dto.formacion;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.convert.converter.Converter;
+import org.springframework.stereotype.Component;
+
+import es.seresco.curvit.model.Formacion;
+import es.seresco.curvit.model.FormacionConocimiento;
+import es.seresco.curvit.service.FormacionAdjuntoService;
+import es.seresco.curvit.service.FormacionConocimientoService;
+
+@Component
+public class FormacionDtoConverter implements Converter<Formacion,FormacionDto>{
+	
+	@Autowired
+	private FormacionConocimientoService conocimientosService;
+	
+	@Autowired
+	private FormacionAdjuntoService adjuntoService;
+	
+	
+	@Override
+	public FormacionDto convert(Formacion source) {
+		return (source != null) ? convertToDto(source): null;
+	}
+	
+	private FormacionDto convertToDto(Formacion source) {
+		FormacionDto dto = new FormacionDto();
+		dto.setId(source.getId());
+		dto.setNombre(source.getNombre());
+		dto.setHoras(source.getHoras());
+		dto.setFecha(source.getFecha());
+		dto.setEntidad(source.getEntidad());
+		
+		List<FormacionConocimiento> conocimientos = this.
+		
+		return dto;
+	}
+	
+	public Formacion convertFromDto(FormacionDto source) {
+		Formacion dato = new Formacion();
+		dato.setId(source.getId());
+		dato.setNombre(source.getNombre());
+		dato.setHoras(source.getHoras());
+		dato.setFecha(source.getFecha());
+		dato.setEntidad(source.getEntidad());
+		
+		return dato;
+	}
+
+}

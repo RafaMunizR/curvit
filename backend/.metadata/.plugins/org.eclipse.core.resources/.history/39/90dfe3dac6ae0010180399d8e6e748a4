@@ -1,0 +1,16 @@
+package es.seresco.curvit.repository;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+
+import es.seresco.curvit.model.UsuarioIdioma;
+
+public interface UsuarioIdiomaRepository extends JpaRepository<UsuarioIdioma, Long>{
+	
+	
+	@Query("SELECT cv FROM UsuarioIdioma cv JOIN cv.idioma idioma JOIN cv.nivelIdioma nivel WHERE cv.usuario.id = ?1")
+	Page<UsuarioIdioma> findByPerfil(Long id,Pageable pageable);
+
+}

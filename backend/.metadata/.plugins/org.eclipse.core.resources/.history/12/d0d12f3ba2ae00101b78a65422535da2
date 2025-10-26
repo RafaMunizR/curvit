@@ -1,0 +1,88 @@
+package es.seresco.curvit.documentos.controller;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestPart;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import es.seresco.curvit.documentos.Plantilla;
+import es.seresco.curvit.documentos.dto.PlantillaDto;
+import es.seresco.curvit.documentos.service.PlantillaService;
+import es.seresco.curvit.dto.plantilla.PlantillaListDto;
+import es.seresco.curvit.dto.plantilla.PlantillaListDtoConverter;
+import io.swagger.v3.oas.annotations.Operation;
+
+@RestController
+@RequestMapping(value = "/api/plantilla")
+public class PlantillaRestController{
+	
+	@Autowired
+	private PlantillaService plantillaService;
+	
+	@Autowired
+	private PlantillaListDtoConverter converter;
+
+	  
+	
+	@GetMapping("{id}")
+	@Operation(summary = "Versión Backend", description = "Obtiene el nombre y versión del backend.")
+	public ResponseEntity<PlantillaDto> buscarPlantilla(@PathVariable Long idPlantilla){
+		Plantilla plantilla = this.plantillaService.findById(idPlantilla);
+		if(plantilla != null) {
+			
+		}
+		return null;
+	}
+	
+	@PostMapping(value="/filter")
+	public ResponseEntity<Page<PlantillaListDto>> getPlantillasFilter(
+			@RequestPart("filter") String filter,
+			@RequestPart("page") String pageParam,
+			@RequestPart("pageSize") String pageSizeParam){
+		int page = Integer.parseInt(pageParam);
+		int pageSize = Integer.parseInt(pageSizeParam);
+		return ResponseEntity.ok(this.plantillaService.buscarPlantillas(filter, page, pageSize).map(converter::convert));
+	}
+	
+	
+	@PostMapping(path = "/create", consumes=MediaType.MULTIPART_FORM_DATA_VALUE)
+	public ResponseEntity<Boolean> crearPlantilla(
+			@RequestPart("file") MultipartFile file,
+			@RequestPart("plantilla") String json){
+		try {
+			ObjectMapper mappper = new ObjectMapper();
+			PlantillaDto dto;
+			dto = mappper.readValue(json, PlantillaDto.class);
+			return ResponseEntity.ok(this.plantillaService.savePlantilla(file,dto));
+		} catch (Exception e) {
+			e.printStackTrace();
+            return ResponseEntity.status(400).body(null);
+		}
+	}
+	
+	@GetMapping("/all")
+	public ResponseEntity<List<PlantillaListDto>> getAllPlantillas(){
+		return ResponseEntity.ok(this.plantillaService.findAll().stream().map(converter::convert).collect(Collectors.toList()));
+	}
+	
+	@GetMapping("/all")
+	public ResponseEntity<Page<PlantillaListDto>> getAllPlantillasPageable(Pageable pageable){
+		return ResponseEntity.ok(this.plantillaService.findAll().stream().map(converter::convert));
+	}
+	
+	
+
+}

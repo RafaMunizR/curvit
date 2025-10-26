@@ -1,0 +1,30 @@
+
+#Autenticación con keycloak
+spring:
+    security:
+        oauth2:
+            resourceserver:
+                jwt:
+                    issuer-uri: https://integrhsso.asturias.es/auth/realms/princast-asturias
+                    jwk-set-uri: https://integrhsso.asturias.es/auth/realms/princast-asturias/protocol/openid-connect/certs
+                    
+                    
+springdoc:
+    
+    oAuthFlow:
+        authorizationUrl: https://integrhsso.asturias.es/auth/realms/princast-asturias/protocol/openid-connect/auth
+        tokenUrl: https://integrhsso.asturias.es/auth/realms/princast-asturias/protocol/openid-connect/token        
+
+
+application:
+    cors:
+        allowedOrigins:
+        - 'http://localhost:4200'
+        allowedMethods:
+        - GET
+        - POST
+        - PUT
+        - DELETE
+        allowedHeaders:
+        - '*' 
+        

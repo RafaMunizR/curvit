@@ -1,0 +1,29 @@
+package es.seresco.curvit.service;
+
+import java.io.IOException;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.multipart.MultipartFile;
+
+import es.seresco.curvit.dto.formacion.FormacionDto;
+import es.seresco.curvit.model.Formacion;
+
+
+public interface FormacionService {
+	
+	Page<Formacion> findByUsuario(Pageable pageable);
+	
+	Formacion findById(Long id);
+	
+	Formacion addDatoFormacion(FormacionDto datoFormacion,MultipartFile file) throws IOException;
+	
+	Formacion updateDatoFormacion(FormacionDto datoFormacion);
+	
+	void deleteDatoFormacion(Long id);
+	
+	Boolean checkExiste(String nombre, String centro, Long idNivel);
+	
+	Boolean checkExisteEditando(Long id, String nombre, String centro, Long idNivel);
+}

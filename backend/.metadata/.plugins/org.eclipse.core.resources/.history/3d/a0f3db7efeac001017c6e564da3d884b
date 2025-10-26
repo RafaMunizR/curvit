@@ -1,0 +1,39 @@
+package es.seresco.curvit.documentos;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.SequenceGenerator;
+import javax.persistence.Table;
+
+import es.seresco.curvit.model.abstracto.AbstractIdEntity;
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
+@Table(name = "plantilla")
+@Entity
+@SequenceGenerator(name = "generator", sequenceName="plantilla_seq", allocationSize  =1)
+public class Plantilla extends AbstractIdEntity{
+
+	/**
+	 * 
+	 */
+	private static final long serialVersionUID = -3088139507602867887L;
+	
+	@Column(name = "nombre", nullable = false)
+	private String nombre;
+	
+	@Column(name = "descripcion", nullable = false)
+	private String descripcion;
+		
+	@Column(name = "path", nullable = false)
+	private String path;
+	
+	@Column(name = "codigo")
+	private String codigo;
+	
+	
+	
+	
+}

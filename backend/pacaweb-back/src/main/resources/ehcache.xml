@@ -1,0 +1,30 @@
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns="http://www.ehcache.org/v3"
+	xmlns:jsr107="http://www.ehcache.org/v3/jsr107"
+	xsi:schemaLocation="
+            https://www.ehcache.org/v3 https://www.ehcache.org/schema/ehcache-core-3.9.xsd
+            https://www.ehcache.org/v3/jsr107 https://www.ehcache.org/schema/ehcache-107-ext-3.9.xsd">
+
+    
+    
+    <cache alias="login">
+        <expiry>
+            <ttl unit="seconds">300</ttl>
+        </expiry>
+        <resources>
+            <heap unit="entries">300</heap>
+        <!--    <offheap unit="MB">20</offheap> -->
+        </resources>
+    </cache>
+    
+    
+    <cache alias="genericos">
+        <expiry>
+            <ttl unit="minutes">120</ttl>
+        </expiry>
+        <resources>
+            <heap unit="entries">500</heap>
+        </resources>
+    </cache>
+
+</config>

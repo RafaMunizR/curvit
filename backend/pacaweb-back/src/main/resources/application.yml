@@ -1,0 +1,84 @@
+############################################################################################################
+#
+# ATENCION!!!!
+#
+# No introducir aqui configuraciones que dependan del entorno en el que se ejecute la aplicación.
+# Este fichero sólo debe contener configuraciones independientes del entorno.
+############################################################################################################
+---
+spring:
+    profiles:
+        default: principado
+
+    application:
+        name: paca-back
+        
+    main:
+        allow-bean-definition-overriding: true
+        
+    servlet:
+        multipart:
+            maxFileSize: 30MB
+            maxRequestSize: 30MB
+            
+    cache:
+        jcache:
+            config: classpath:ehcache.xml
+            
+#    jackson:
+#        date-format: yyyy-MM-dd'T'HH:mm:ss
+#        time-zone: Europe/Madrid
+
+    jpa:
+        open-in-view: false
+        properties:
+            hibernate:
+                hbm2ddl:
+                    auto: none
+                dialect: org.hibernate.dialect.Oracle10gDialect
+#                javax:
+#                    cache:
+#                        provider: org.ehcache.jsr107.EhcacheCachingProvider
+#                jdbc:
+#                    lob:
+#                        non_contextual_creation: true
+                cache:
+                    use_second_level_cache: false
+                    use_query_cache: false
+                    region:
+                        factory_class: org.hibernate.cache.jcache.JCacheRegionFactory
+                proc:
+                    param_null_passing: true
+
+
+# Version
+build:
+    version: "@project.version@"
+
+
+---
+
+
+spring:
+    config:
+        activate:
+            on-profile: local
+
+application:
+    external:
+        config:
+            path: file:C:/desarrolloTFG/config/pacaweb/paca-config/config/*.yaml
+
+---
+
+
+spring:
+    config:
+        activate:
+            on-profile: principado
+
+application:
+    external:
+        config:
+            path: file:/opt/jboss/WEBAPPS/services/paca-back/config/*.yaml
+

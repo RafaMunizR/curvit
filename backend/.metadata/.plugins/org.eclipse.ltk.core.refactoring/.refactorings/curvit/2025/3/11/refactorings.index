@@ -1,0 +1,12 @@
+1741649486128	Rename type 'CvConocimiento'
+1741804187677	Delete elements
+1741804193373	Delete element
+1741804200454	Delete element
+1741804223486	Move compilation unit
+1741804338578	Delete element
+1741804670988	Move compilation unit
+1741804678882	Rename type 'NivelConocimientoDtoConverter'
+1741804749723	Delete element
+1741822456761	Delete element
+1742152324124	Extract method 'createAcademico'
+1742153056816	Extract method 'createDatoConocimiento'

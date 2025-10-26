@@ -1,0 +1,30 @@
+package es.seresco.curvit.dto.formacionConocimiento;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.convert.converter.Converter;
+import org.springframework.stereotype.Component;
+
+import es.seresco.curvit.dto.basico.NivelDtoConverter;
+import es.seresco.curvit.dto.conocimiento.ConocimientoDatoDto;
+import es.seresco.curvit.dto.conocimiento.ConocimientoDtoConverter;
+import es.seresco.curvit.model.FormacionConocimiento;
+
+@Component
+public class FormacionConocimientoDtoConverter implements Converter<FormacionConocimiento, ConocimientoDatoDto>{
+	
+	@Autowired
+	private ConocimientoDtoConverter conocimientoConverter;
+	@Autowired
+	private NivelDtoConverter nivelConverter;
+	
+	@Override
+	public ConocimientoDatoDto convert(FormacionConocimiento source) {
+		ConocimientoDatoDto dto = new ConocimientoDatoDto();
+		dto.setId(source.getId());
+		dto.setNombre(source.getConocimientoDato().getConocimiento().getNombre());
+		dto.setCodigo(source.getConocimientoDato().getConocimiento().getCodigo());
+		
+		return dto;
+	}
+
+}

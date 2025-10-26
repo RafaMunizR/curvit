@@ -1,0 +1,21 @@
+package es.seresco.curvit.dto.formacion;
+
+import org.springframework.core.convert.converter.Converter;
+import org.springframework.stereotype.Component;
+
+import es.seresco.curvit.model.AcademicoAdjunto;
+
+@Component
+public class FormacionAdjuntoDtoConverter implements Converter<AcademicoAdjunto,FormacionAdjuntoDto>{
+
+	@Override
+	public FormacionAdjuntoDto convert(AcademicoAdjunto source) {
+		FormacionAdjuntoDto academicoAdjuntoDto = new FormacionAdjuntoDto();
+		academicoAdjuntoDto.setId(source.getId());
+		academicoAdjuntoDto.setNombre(source.getNombre());
+		academicoAdjuntoDto.setTamanio(source.getTamanio());
+		academicoAdjuntoDto.setFechaCreacion(source.getFecha());
+		return academicoAdjuntoDto;
+	}
+
+}

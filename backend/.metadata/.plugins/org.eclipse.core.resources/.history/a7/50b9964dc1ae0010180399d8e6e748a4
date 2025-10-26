@@ -1,0 +1,113 @@
+package es.seresco.curvit.repositorios;
+
+import java.util.Date;
+import java.util.List;
+
+import org.assertj.core.api.Assertions;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.MethodOrderer.OrderAnnotation;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
+import org.junit.jupiter.api.TestInstance.Lifecycle;
+import org.junit.jupiter.api.TestMethodOrder;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.jdbc.EmbeddedDatabaseConnection;
+import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
+import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.test.context.ActiveProfiles;
+
+import es.seresco.curvit.model.Academico;
+import es.seresco.curvit.model.AcademicoConocimiento;
+import es.seresco.curvit.model.Usuario;
+import es.seresco.curvit.model.basicos.Conocimiento;
+import es.seresco.curvit.model.basicos.Nivel;
+import es.seresco.curvit.model.basicos.TipoConocimiento;
+import es.seresco.curvit.repository.AcademicoConocimientoRepository;
+import es.seresco.curvit.repository.AcademicoRepository;
+import es.seresco.curvit.repository.NivelRepository;
+import es.seresco.curvit.repository.UsuarioRepository;
+import es.seresco.curvit.utils.TestUtils;
+
+@ActiveProfiles("test")
+@DataJpaTest
+@TestInstance(Lifecycle.PER_CLASS)
+@TestMethodOrder(OrderAnnotation.class)
+@AutoConfigureTestDatabase(connection = EmbeddedDatabaseConnection.H2)
+public class AcademicoConocimientoRepositoryTest {
+	
+	
+	@Autowired
+	private AcademicoRepository academicoRepository;
+	
+	@Autowired
+	private AcademicoConocimientoRepository academicoConocimientoRepository;
+	
+	@Autowired
+	private NivelRepository nivelRepository;
+	
+	@Autowired
+	private UsuarioRepository usuarioRepository;
+	
+	@MockBean
+	private JwtDecoder jwtDecoder;
+	
+	
+	@BeforeAll
+	void setUp() {
+		Nivel nivel1 = this.nivelRepository.save(new Nivel("Secundaria","SEC","Estudios de Secundaria","Educacion",1));
+		
+		Usuario usuario1 = this.usuarioRepository.save(TestUtils.createUsuario(Long.valueOf(1),"Nombre1", "Apellidos1", "email1", "1"));
+		this.usuarioRepository.save(usuario1);
+
+		Academico academico1 = TestUtils.createAcademico(Long.valueOf(1),"Academico1" , "Centro1", new Date(), new Date(), usuario1, nivel1);
+		Academico academico2 = TestUtils.createAcademico(Long.valueOf(2),"Academico2" , "Centro2", new Date(), new Date(), usuario1, nivel1);
+		this.academicoRepository.save(academico1);
+		this.academicoRepository.save(academico2);
+		
+		TipoConocimiento tipoConocimiento = TestUtils.createTipoConocimiento(Long.valueOf(1), "NombreTipo1", "DescipcionTipo1", "CodigoTipo1");
+
+		Conocimiento conocimiento1 = TestUtils.createConocimiento(Long.valueOf(1), "NombreConocimiento1", "DescripcionConocimiento1", "CodigoConocimiento1", tipoConocimiento);
+		Conocimiento conocimiento2 = TestUtils.createConocimiento(Long.valueOf(2), "NombreConocimiento2", "DescripcionConocimiento2", "CodigoConocimiento2", tipoConocimiento);
+		Conocimiento conocimiento3 = TestUtils.createConocimiento(Long.valueOf(2), "NombreConocimiento3", "DescripcionConocimiento3", "CodigoConocimiento3", tipoConocimiento);
+		
+		
+		this.academicoConocimientoRepository.save(TestUtils.createAcademicoConocimiento(academico1, conocimiento1, nivel1));
+		this.academicoConocimientoRepository.save(TestUtils.createAcademicoConocimiento(academico1, conocimiento2, nivel1));
+		this.academicoConocimientoRepository.save(TestUtils.createAcademicoConocimiento(academico2, conocimiento3, nivel1));
+	}
+	
+	@Test
+	void testFindByUsuario() {
+		List<AcademicoConocimiento> conocimientos = this.academicoConocimientoRepository.findByUsuario(Long.valueOf(1));
+		Assertions.assertThat(conocimientos).isEqualTo(3);
+	}
+	
+	@Test
+	void testFindByAcademicoPageable() {
+		
+	}
+	
+	@Test
+	void testFindByAcademico() {
+		Academico academico = this.academicoRepository.findById(Long.valueOf(1));
+		
+	}
+	
+	@Test
+	void testFindByAcademicoInexistente() {
+		
+	}
+	
+	@Test
+	void testDeleteConocimientoByAcademico() {
+		
+	}
+	
+	@Test
+	void testDeleteConocimientoByAcademicoNoExistente() {
+		
+	}
+	
+}

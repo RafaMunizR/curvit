@@ -1,0 +1,32 @@
+package es.seresco.curvit.service;
+
+import java.util.List;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
+import es.seresco.curvit.dto.conocimiento.ConocimientoDatoDto;
+import es.seresco.curvit.dto.formacion.FormacionDto;
+import es.seresco.curvit.model.ConocimientoDato;
+import es.seresco.curvit.model.Formacion;
+import es.seresco.curvit.model.FormacionConocimiento;
+
+public interface FormacionConocimientoService {
+	/**
+	 * Devuelve los conocimientos asociados a la formacion.
+	 * @param idFormacion
+	 * @return
+	 */
+	List<FormacionConocimiento> findByFormacion(Long idFormacion);
+	
+	void actualizarByFormacion(FormacionDto dto);
+	
+	List<FormacionConocimiento> findByPerfil(Long idPerfil);
+	
+	void addListConocimientos(List<ConocimientoDatoDto> conocimientos,Formacion formacion);
+
+	Page<ConocimientoDato> findConocimientosByFormacion(Long idFormacion,Pageable pageable);
+	
+	void deleteConocimientosAsociados(Long idFormacion);
+
+}

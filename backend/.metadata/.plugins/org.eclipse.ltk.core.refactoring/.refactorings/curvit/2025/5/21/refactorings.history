@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<session version="1.0">
+<refactoring comment="Copy element &apos;AcademicoConocimiento.java&apos; to &apos;curvit/src/main/java/es.seresco.curvit.model&apos;&#x0D;&#x0A;- Original project: &apos;curvit&apos;&#x0D;&#x0A;- Destination element: &apos;curvit/src/main/java/es.seresco.curvit.model&apos;&#x0D;&#x0A;- Original element: &apos;es.seresco.curvit.model.AcademicoConocimiento.java&apos;" description="Copy compilation unit" destination="/src\/main\/java=/optional=/true=/=/maven.pomderived=/true=/&lt;es.seresco.curvit.model" element1="/src\/main\/java=/optional=/true=/=/maven.pomderived=/true=/&lt;es.seresco.curvit.model{AcademicoConocimiento.java" files="0" flags="589830" folders="0" id="org.eclipse.jdt.ui.copy" policy="org.eclipse.jdt.ui.copyResources" stamp="1747678269554" units="1" version="1.0"/>
+</session>

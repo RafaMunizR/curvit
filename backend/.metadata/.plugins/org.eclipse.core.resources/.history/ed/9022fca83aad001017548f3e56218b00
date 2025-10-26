@@ -1,0 +1,156 @@
+package es.seresco.curvit.controller;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.InputStreamResource;
+import org.springframework.core.io.Resource;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import es.seresco.curvit.dto.conocimiento.ConocimientoListaDto;
+import es.seresco.curvit.dto.conocimiento.ConocimientoListaDtoConverter;
+import es.seresco.curvit.dto.formacion.FormacionDto;
+import es.seresco.curvit.dto.formacion.FormacionDtoConverter;
+import es.seresco.curvit.model.Formacion;
+import es.seresco.curvit.model.FormacionAdjunto;
+import es.seresco.curvit.service.FormacionAdjuntoService;
+import es.seresco.curvit.service.FormacionConocimientoService;
+import es.seresco.curvit.service.FormacionService;
+import io.swagger.v3.oas.annotations.Operation;
+
+@RestController
+@RequestMapping(value = "/api/datoFormacion")
+public class FormacionController {
+	
+	@Autowired
+	private FormacionService formacionService;
+	
+	@Autowired
+	private FormacionConocimientoService formacionConocimientoService;	
+	
+	@Autowired
+	private FormacionAdjuntoService adjuntoService;
+	
+	@Autowired
+	private FormacionDtoConverter converter;
+	
+	@Autowired
+	private ConocimientoListaDtoConverter conocimientoConverter;
+	
+	
+	
+	@Operation(summary= "Find Formacion", description = "Obtiene toda la formacion de un perfil especifico")
+	@GetMapping("/perfil")
+	public ResponseEntity<Page<FormacionDto>> findByPerfil(Pageable pageable) {
+		Page<FormacionDto> dtos = this.formacionService.findByUsuario(pageable).map(converter::convert);
+		return ResponseEntity.ok(dtos);
+	}
+	
+	@GetMapping("/{id}")
+	public ResponseEntity<FormacionDto> findById(@PathVariable Long id){
+		return ResponseEntity.ok(this.converter.convert(this.formacionService.findById(id)));
+	}
+	
+	@GetMapping(value = "/fichero/{id}", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
+	public ResponseEntity<Resource> findFileById(@PathVariable Long id) throws IOException{
+		FormacionAdjunto adjunto = this.adjuntoService.findById(id);
+		Path path = Path.of(adjunto.getPath());
+		InputStreamResource resource = new InputStreamResource(Files.newInputStream(path));
+		return ResponseEntity.ok(resource);
+		
+	}
+	
+	@Operation(summary="Operacion para añadir un nuevo dato de formación.")
+	@PostMapping(value = "/formacion", consumes= {MediaType.MULTIPART_FORM_DATA_VALUE})
+	public ResponseEntity<FormacionDto> addDatoFormacion(
+			@RequestPart("file") MultipartFile file,
+			@RequestPart("dato") String json) {
+		
+		try {
+	        ObjectMapper objectMapper = new ObjectMapper();
+	        FormacionDto dato = objectMapper.readValue(json, FormacionDto.class);
+			Formacion datoAdd = this.formacionService.addDatoFormacion(dato,file);
+			return ResponseEntity.ok(this.converter.convert(datoAdd));
+		} catch (Exception e) {
+            return ResponseEntity.status(400).body(null);
+
+		}
+	}
+	
+	@Operation(summary="Operacion para actualizar un dato de formacion.")
+	@PostMapping(value ="formacion/update", consumes= {MediaType.MULTIPART_FORM_DATA_VALUE})
+	public ResponseEntity<FormacionDto> updateDatoFormacion(
+			@RequestPart ("formacion") String datoFormacion,
+			@RequestPart ("file") MultipartFile file){
+		try {
+			ObjectMapper objectMapper = new ObjectMapper();
+			FormacionDto dato = objectMapper.readValue(datoFormacion, FormacionDto.class);
+			Formacion datoUpdated = this.formacionService.updateDatoFormacion(dato,file);
+			return ResponseEntity.ok(this.converter.convert(datoUpdated));
+		} catch (JsonProcessingException e) {
+            return ResponseEntity.status(400).body(null); 
+		}
+		
+	}
+	
+	@DeleteMapping("/{idDato}")
+	public ResponseEntity<List<FormacionDto>> deleteDatoFormacion(@PathVariable Long idDato){
+		this.formacionService.deleteDatoFormacion(idDato);
+		List<FormacionDto> dtos = new ArrayList<FormacionDto>();
+
+		return ResponseEntity.ok(dtos);		
+	}
+	
+	@PostMapping(value = "/uploadFile", consumes=MediaType.MULTIPART_FORM_DATA_VALUE)
+	public ResponseEntity<FormacionDto> uploadFile(@RequestBody MultipartFile file){
+		return ResponseEntity.ok(new FormacionDto());
+	}
+	
+	@GetMapping("/{idFormacion}/conocimientos")
+	public ResponseEntity<Page<ConocimientoListaDto>> getConocimientos(
+			@PathVariable Long idFormacion,
+			Pageable pageable){
+		return ResponseEntity.ok(this.formacionConocimientoService.
+				findConocimientosByFormacion(idFormacion,pageable).map(conocimientoConverter::convert));
+	}
+	
+	@Operation(summary="Comprueba si existe un academico creado por el usuario con los mismos datos.")
+	@GetMapping("/check")
+	public ResponseEntity<Boolean> checkExiste(
+			@RequestParam String nombre, 
+			@RequestParam String entidad){
+		return ResponseEntity.ok(this.formacionService.checkExiste(nombre,centro,nivel));
+	}
+	
+	@Operation(summary="Comprueba si existe otro academico creado por el usuario con los mismos datos.")
+	@GetMapping("/checkEdicion")
+	public ResponseEntity<Boolean> checkExisteEditando(
+			@RequestParam Long id,
+			@RequestParam String nombre, 
+			@RequestParam String entidad){
+		return ResponseEntity.ok(this.formacionService.checkExisteEditando(id,nombre,entidad));
+	}
+	
+	
+	
+}

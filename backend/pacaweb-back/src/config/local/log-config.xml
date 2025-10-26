@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<included>
+
+	<appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+		<layout class="ch.qos.logback.classic.PatternLayout">
+			<Pattern>%d{yyyy-MM-dd HH:mm:SS} %-5level|%m|%n</Pattern>
+		</layout>
+	</appender>
+
+	<appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+			<fileNamePattern>C:\config\pacaweb\paca-back\logs\paca-back.%d{yyyy-MM-dd}.log
+			</fileNamePattern>
+			<maxHistory>20</maxHistory>
+		</rollingPolicy>
+		<encoder>
+			<charset>utf-8</charset>
+			<Pattern>%d{yyyy-MM-dd HH:mm:SS} %-5level|%m|%n</Pattern>
+		</encoder>
+	</appender>
+	
+	<appender name="AUDIT" class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+			<fileNamePattern>C:\config\pacaweb\paca-back\logs\paca-back-audit.%d{yyyy-MM-dd}.log
+			</fileNamePattern>
+			<maxHistory>20</maxHistory>
+		</rollingPolicy>
+		<encoder>
+			<charset>utf-8</charset>
+			<Pattern>%d{yyyy-MM-dd HH:mm:SS} %-5level|%m|%n</Pattern>
+		</encoder>
+	</appender>
+
+	<logger name="AUDIT" level="TRACE"  additivity="false">
+		<appender-ref ref="AUDIT" />
+	</logger>
+	<logger name="es.princast" level="DEBUG" />
+	<logger name="es.seresco" level="DEBUG" />
+	<logger name="javax" level="INFO" />
+	<logger name="com.sun" level="INFO" />
+	<logger name="org.ehcache" level="INFO" />
+	<logger name="org.apache" level="INFO" />
+	<logger name="org.hibernate" level="INFO" />
+	<logger name="org.springframework" level="INFO" />
+
+	<root level="INFO">
+		<appender-ref ref="CONSOLE" />
+		<appender-ref ref="FILE" />
+	</root>
+  
+</included>

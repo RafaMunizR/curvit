@@ -1,0 +1,5 @@
+1760551367910	Rename type 'AdjuntosDto'
+1760611240286	Copy compilation units
+1760611253595	Rename type 'AcademicoAdjuntoDto'
+1760611263630	Rename type 'AcademicoAdjuntoDtoConverter'
+1760912506382	Extract method 'crearConocimientoDato'

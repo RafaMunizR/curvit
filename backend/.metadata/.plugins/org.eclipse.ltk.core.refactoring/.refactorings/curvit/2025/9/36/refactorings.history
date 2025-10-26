@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<session version="1.0">
+<refactoring comment="Rename type &apos;es.seresco.curvit.model.ConocimientoPerfil&apos; to &apos;ConocimientoUsuario&apos;&#x0D;&#x0A;- Original project: &apos;curvit&apos;&#x0D;&#x0A;- Original element: &apos;es.seresco.curvit.model.ConocimientoPerfil&apos;&#x0D;&#x0A;- Renamed element: &apos;es.seresco.curvit.model.ConocimientoUsuario&apos;&#x0D;&#x0A;- Update references to refactored element&#x0D;&#x0A;- Update textual occurrences in comments and strings" description="Rename type &apos;ConocimientoPerfil&apos;" flags="589830" id="org.eclipse.jdt.ui.rename.type" input="/src\/main\/java=/optional=/true=/=/maven.pomderived=/true=/&lt;es.seresco.curvit.model{ConocimientoPerfil.java[ConocimientoPerfil" matchStrategy="1" name="ConocimientoUsuario" qualified="false" references="true" similarDeclarations="false" stamp="1756744576940" textual="false" version="1.0"/>
+</session>

@@ -1,0 +1,93 @@
+package es.seresco.curvit.service.impl;
+
+import java.io.IOException;
+import java.util.Optional;
+
+import javax.transaction.Transactional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.Authentication;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+import es.seresco.curvit.dto.idioma.UsuarioIdiomaDto;
+import es.seresco.curvit.model.Usuario;
+import es.seresco.curvit.model.UsuarioIdioma;
+import es.seresco.curvit.repository.UsuarioIdiomaRepository;
+import es.seresco.curvit.service.CvIdiomaService;
+import es.seresco.curvit.service.IdiomaService;
+import es.seresco.curvit.service.NivelService;
+import es.seresco.curvit.service.UsuarioService;
+import es.seresco.curvit.service.IdiomaUsuarioAdjuntoService;
+
+@Service
+@Transactional
+public class IdiomaUsuarioServiceImpl implements CvIdiomaService {
+
+	@Autowired
+	private UsuarioIdiomaRepository cvIdiomaRepository;
+	
+	@Autowired
+	private IdiomaService idiomaService;
+	
+	@Autowired
+	private NivelService nivelService;
+	
+	@Autowired
+	private UsuarioService perfilService;
+	
+	@Autowired
+	private IdiomaUsuarioAdjuntoService usuarioIdiomaAdjuntoService;
+
+	@Override
+	public Page<UsuarioIdioma> findByPerfil(Authentication user, Pageable pageable) {
+		Usuario usuario = this.perfilService.findUsuarioLogeado();
+		if(usuario!=null) {
+			return this.cvIdiomaRepository.findByPerfil(usuario.getId(), pageable);			
+		}
+		return Page.empty();
+	}
+
+	@Override
+	public UsuarioIdioma addUsuarioIdioma(UsuarioIdiomaDto dto, MultipartFile file) throws IOException {
+		// Obtenemos el perfil
+		Usuario perfil = this.perfilService.findById(5L);
+		// Creamos el dato de educacion
+		UsuarioIdioma dato = this.crearUsuarioIdioma(dto, perfil);
+		//Creamos el adjunto
+		this.usuarioIdiomaAdjuntoService.createUsuarioIdiomaAdjunto(dato, file);
+		
+		return dato;
+	}
+	
+	private UsuarioIdioma crearUsuarioIdioma(UsuarioIdiomaDto dto, Usuario usuario) {
+		UsuarioIdioma dato = new UsuarioIdioma();
+		dato.setUsuario(usuario);
+		dato.setIdioma(idiomaService.findById(dto.getIdioma().getId()));
+		dato.setNivelIdioma(nivelService.findById(dto.getNivel().getId()));
+		
+		return this.cvIdiomaRepository.save(dato);
+	}
+
+	@Override
+	public UsuarioIdioma findById(Long id) {
+		Optional<UsuarioIdioma> optional = this.cvIdiomaRepository.findById(id);
+		return optional.isPresent() ? optional.get() : null;
+	}
+
+	@Override
+	public void deleteIdioma(Long id) {
+		UsuarioIdioma idioma = this.findById(id);
+		
+		this.usuarioIdiomaAdjuntoService.deleteAdjunto(id);
+		
+		
+		if(idioma != null) {
+			this.cvIdiomaRepository.delete(idioma);
+		}
+		
+	}
+
+}

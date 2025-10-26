@@ -1,0 +1,23 @@
+package es.seresco.curvit.service.impl;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+
+import es.seresco.curvit.model.ConocimientoDato;
+import es.seresco.curvit.repository.ProyectoConocimientoRepository;
+import es.seresco.curvit.service.ProyectoConocimientoService;
+
+@Service
+public class ProyectoConocimientoServiceImpl implements ProyectoConocimientoService{
+	
+	@Autowired
+	private ProyectoConocimientoRepository repository;
+	
+	@Override
+	public Page<ConocimientoDato> findConocimientoByProyectoPageable(Long idProyecto, Pageable pageable) {
+		return this.repository.findConocimientosByProyecto(idProyecto, pageable).map(conocimiento -> conocimiento.getConocimientoDato());
+	}
+
+}

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<configuration scan="true">
+	
+	<include resource="org/springframework/boot/logging/logback/base.xml" />
+
+	<!-- Configuracion para desarrollo local -->
+	<springProfile name="local">
+		<include file="C:/config/pacaweb/paca-back/config/log-config.xml" />
+	</springProfile>
+
+
+	<!-- Configuracion entornos Principado -->
+	<springProfile name="principado">
+		<include  file="/opt/jboss/WEBAPPS/services/paca-back/config/log-config.xml" />
+	</springProfile>
+
+</configuration>
